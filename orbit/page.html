@@ -1,0 +1,249 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORBIT — the scanner that finds the answers in your business</title><style>
+:root{--gold:#f0c36b;--teal:#5eead4;--ink:#e8e6f0;--dim:#9aa0b5}
+*{box-sizing:border-box}
+body{font-family:Helvetica,Arial,sans-serif;margin:0;color:var(--ink);min-height:100vh;
+ background:radial-gradient(ellipse 120% 80% at 50% -20%,#1a2547 0%,#0c1228 45%,#070b18 100%);overflow-x:hidden}
+/* ===== parallax starfield ===== */
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.layer{position:absolute;inset:-90px;will-change:transform}
+.l1{animation:drift 90s ease-in-out infinite alternate}
+.l2{animation:drift 150s ease-in-out infinite alternate-reverse}
+.l3{animation:drift 230s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(-28px,-18px,0)}to{transform:translate3d(28px,18px,0)}}
+.star{position:absolute;background:#fff;border-radius:50%;animation:tw 3s infinite}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:.9}}
+.wrap{position:relative;z-index:2;max-width:780px;margin:0 auto;padding:28px 16px}
+h1{font-size:clamp(26px,5.5vw,40px);margin:.2em 0;background:linear-gradient(90deg,#fff, var(--gold));
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+.kicker{letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:bold;font-size:12px}
+.small{color:var(--dim);font-size:13px}
+.card{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:16px;
+ padding:22px;margin:14px 0;backdrop-filter:blur(6px);box-shadow:0 0 40px rgba(94,234,212,.06)}
+button{cursor:pointer;font-size:15px;border-radius:10px;border:1px solid rgba(255,255,255,.25);
+ background:rgba(255,255,255,.06);color:var(--ink);padding:10px 14px;margin:4px}
+button.primary{background:linear-gradient(90deg,#0fa37f,#0b6b5e);border:none;color:#fff;
+ padding:14px 28px;font-weight:bold;font-size:17px;box-shadow:0 0 24px rgba(94,234,212,.35)}
+.pill{display:inline-block;margin:4px;padding:10px 16px;border:1px solid rgba(255,255,255,.22);
+ border-radius:24px;cursor:pointer;user-select:none;background:rgba(255,255,255,.04);transition:.15s}
+.pill.sel{background:linear-gradient(90deg,rgba(240,195,107,.25),rgba(94,234,212,.25));
+ border-color:var(--gold);box-shadow:0 0 14px rgba(240,195,107,.45);color:#fff}
+input{font-size:16px;padding:11px;border:1px solid rgba(255,255,255,.22);border-radius:10px;width:100%;
+ margin:6px 0;background:rgba(255,255,255,.06);color:var(--ink)}
+input::placeholder{color:#777e93}
+.q{font-weight:bold;margin:14px 0 4px}
+/* ===== orbital-path progress bar ===== */
+#bar{position:relative;height:12px;margin:14px 0}
+#bar::before{content:"";position:absolute;left:0;right:0;top:5px;height:2px;border-radius:2px;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 7px,transparent 7px 14px)}
+#fill{position:absolute;left:0;top:5px;height:2px;border-radius:2px;width:5%;
+ background:linear-gradient(90deg,transparent,var(--teal) 40%,var(--gold));
+ box-shadow:0 0 12px var(--teal);transition:width .6s cubic-bezier(.3,.8,.3,1)}
+#fill::after{content:"";position:absolute;right:-5px;top:50%;transform:translate(0,-50%);width:11px;height:11px;
+ border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--gold) 70%);
+ box-shadow:0 0 10px var(--gold),0 0 26px rgba(240,195,107,.65);animation:planet 2.4s ease-in-out infinite}
+@keyframes planet{0%,100%{box-shadow:0 0 8px var(--gold),0 0 18px rgba(240,195,107,.5)}50%{box-shadow:0 0 14px var(--gold),0 0 34px rgba(240,195,107,.85)}}
+.big{font-size:38px;font-weight:bold;background:linear-gradient(90deg,var(--gold),#fff);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+.money{color:var(--teal);font-weight:bold}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:rgba(94,234,212,.12);color:var(--teal);text-align:left;padding:9px;border-bottom:1px solid rgba(255,255,255,.15)}
+td{border-bottom:1px solid rgba(255,255,255,.08);padding:9px;vertical-align:top}
+a.btn{display:inline-block;background:linear-gradient(90deg,var(--gold),#caa14f);color:#1a1405;font-weight:bold;
+ padding:14px 28px;border-radius:10px;text-decoration:none;margin-top:12px;box-shadow:0 0 26px rgba(240,195,107,.4)}
+/* ===== the universe scanner ===== */
+.universe{position:relative;width:300px;height:300px;margin:26px auto}
+.ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(94,234,212,.35)}
+.r2{inset:38px;border-color:rgba(240,195,107,.4)}
+.r3{inset:82px;border-color:rgba(255,255,255,.25)}
+.sweep{position:absolute;inset:0;border-radius:50%;
+ background:conic-gradient(from 0deg, rgba(94,234,212,.5), transparent 70deg, transparent 360deg);
+ animation:spin 2.6s linear infinite;mask:radial-gradient(circle, transparent 26%, #000 27%)}
+.core{position:absolute;left:50%;top:50%;width:74px;height:74px;transform:translate(-50%,-50%);
+ border-radius:50%;background:radial-gradient(circle at 35% 35%, #fff, var(--gold) 35%, #8a5a16 90%);
+ box-shadow:0 0 50px rgba(240,195,107,.85), 0 0 110px rgba(240,195,107,.4);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 40px rgba(240,195,107,.7)}50%{box-shadow:0 0 80px rgba(240,195,107,1)}}
+.orbit{position:absolute;left:50%;top:50%;width:0;height:0}
+.orbit i{position:absolute;border-radius:50%;display:block}
+.o1{animation:spin 4s linear infinite}.o1 i{width:14px;height:14px;background:var(--teal);transform:translate(143px,-7px);box-shadow:0 0 14px var(--teal)}
+.o2{animation:spinr 6.5s linear infinite}.o2 i{width:10px;height:10px;background:var(--gold);transform:translate(112px,-5px);box-shadow:0 0 12px var(--gold)}
+.o3{animation:spin 9s linear infinite}.o3 i{width:7px;height:7px;background:#fff;transform:translate(68px,-3px);box-shadow:0 0 10px #fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinr{to{transform:rotate(-360deg)}}
+/* comet + fading trail */
+.comet{animation:spin 3.3s linear infinite}
+.comet i{width:6px;height:6px;background:#fff;transform:translate(147px,-3px);
+ box-shadow:0 0 8px #fff,0 0 18px var(--teal)}
+.comet b{position:absolute;display:block;width:70px;height:3px;border-radius:2px;
+ transform:translate(149px,-1px) rotate(-90deg);transform-origin:0 50%;
+ background:linear-gradient(90deg,rgba(255,255,255,.85),rgba(94,234,212,.35) 45%,transparent)}
+/* constellation overlay */
+.constel{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.constel .seg{stroke:var(--teal);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;opacity:.9;
+ filter:drop-shadow(0 0 3px rgba(94,234,212,.9));transition:stroke-dashoffset .85s ease}
+.constel .seg.on{stroke-dashoffset:0}
+.constel .node{fill:#fff;opacity:.22;transition:opacity .5s}
+.constel .node.lit{opacity:1;filter:drop-shadow(0 0 4px #fff)}
+/* completed orbit: core flare + shockwave, constellation fully lit */
+.orbit-done .universe{transform:scale(.5);margin:-70px auto -72px}
+.orbit-done .core{animation:flare 1.4s ease-out both}
+@keyframes flare{0%{transform:translate(-50%,-50%) scale(1);box-shadow:0 0 40px rgba(240,195,107,.7)}
+ 25%{transform:translate(-50%,-50%) scale(1.35);box-shadow:0 0 90px 30px rgba(255,255,255,.95),0 0 190px 70px rgba(240,195,107,.75)}
+ 100%{transform:translate(-50%,-50%) scale(1);box-shadow:0 0 55px rgba(240,195,107,.9),0 0 120px rgba(240,195,107,.45)}}
+.orbit-done .universe::after{content:"";position:absolute;inset:0;border-radius:50%;
+ border:2px solid rgba(240,195,107,.7);animation:shock 1.2s ease-out .1s both;pointer-events:none}
+@keyframes shock{0%{transform:scale(.25);opacity:1}100%{transform:scale(1.32);opacity:0}}
+.orbit-done .sweep{animation-duration:8s;opacity:.5}
+.orbit-done .constel .seg{stroke-dashoffset:0}
+.orbit-done .constel .node{opacity:1}
+/* phase text: soft glow + typewriter caret */
+#status{text-align:center;font-size:16px;min-height:26px;color:var(--teal);
+ letter-spacing:.4px;text-shadow:0 0 14px rgba(94,234,212,.75)}
+#status.typing::after{content:"▍";margin-left:2px;color:var(--gold);animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.reveal{animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* results materialize FROM the orbit */
+.fly{animation:flyout .85s cubic-bezier(.18,.7,.25,1) both}
+@keyframes flyout{0%{opacity:0;transform:translateY(-130px) scale(.3);filter:blur(6px)}
+ 70%{filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+.hero-universe{transform:scale(.62);margin:-30px auto -40px}
+@media(max-width:420px){table{font-size:12px}th,td{padding:6px}.card{padding:16px}}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+ .reveal,.fly{opacity:1;transform:none;filter:none}
+ .constel .seg{stroke-dashoffset:0}.constel .node{opacity:1}
+ #status.typing::after{content:""}}
+</style></head><body>
+<div id="stars"></div>
+<div class="wrap">
+<div class="kicker">ORBIT · The AI Automation Scan</div>
+<h1>The scanner that circles your business and finds the answers</h1>
+<p class="small">Find out exactly where AI should work in your business — a 10-minute orbit. You get the report: what to automate, what it's worth in rands, the tools to use, and what NOT to automate. Every figure shows its arithmetic.</p>
+<div id="bar"><div id="fill"></div></div>
+<div id="app"></div>
+</div><script>
+const CATALOG=__CATALOG__,REG=__REG__,VOL=__VOL__,MIN=__MIN__,ROLES=__ROLES__,REVS=__REVS__;
+let S={name:"",industry:"",staff:10,revenue:REVS[2][1],selected:[],answers:{},regulated:[]};
+const app=document.getElementById("app"),fill=document.getElementById("fill");
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// parallax starfield: three drifting depth layers + gentle pointer shift
+(()=>{const sky=document.getElementById("stars");
+ [["l1",55,1],["l2",45,.75],["l3",40,.55]].forEach(([cls,n,sz])=>{
+  const L=document.createElement("div");L.className="layer "+cls;
+  for(let i=0;i<n;i++){const s=document.createElement("div");s.className="star";
+   const z=Math.random();s.style.width=s.style.height=(z*2.2*sz+0.5)+"px";
+   s.style.left=Math.random()*100+"%";s.style.top=Math.random()*100+"%";
+   s.style.animationDelay=(Math.random()*3)+"s";L.appendChild(s);}
+  sky.appendChild(L);});
+ if(!RM&&matchMedia("(hover:hover)").matches){
+  addEventListener("mousemove",e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
+   sky.querySelectorAll(".layer").forEach((L,i)=>{const k=(i+1)*6;
+    L.style.marginLeft=(-x*k)+"px";L.style.marginTop=(-y*k)+"px";});},{passive:true});}})();
+const ORB=`<div class="universe">
+ <svg class="constel" viewBox="0 0 300 300" aria-hidden="true">
+  <line class="seg" pathLength="1" x1="150" y1="22" x2="241" y2="78"/>
+  <line class="seg" pathLength="1" x1="241" y1="78" x2="258" y2="182"/>
+  <line class="seg" pathLength="1" x1="258" y1="182" x2="192" y2="258"/>
+  <line class="seg" pathLength="1" x1="192" y1="258" x2="88" y2="248"/>
+  <line class="seg" pathLength="1" x1="88" y1="248" x2="38" y2="148"/>
+  <line class="seg" pathLength="1" x1="38" y1="148" x2="80" y2="56"/>
+  <circle class="node" cx="150" cy="22" r="2.5"/><circle class="node" cx="241" cy="78" r="2.5"/>
+  <circle class="node" cx="258" cy="182" r="2.5"/><circle class="node" cx="192" cy="258" r="2.5"/>
+  <circle class="node" cx="88" cy="248" r="2.5"/><circle class="node" cx="38" cy="148" r="2.5"/>
+  <circle class="node" cx="80" cy="56" r="2.5"/>
+ </svg>
+ <div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div>
+ <div class="sweep"></div><div class="core"></div>
+ <div class="orbit o1"><i></i></div><div class="orbit o2"><i></i></div><div class="orbit o3"><i></i></div>
+ <div class="orbit comet"><b></b><i></i></div></div>`;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+let typeTimer=null;
+function typeStatus(txt){const el=document.getElementById("status");if(!el)return;
+ clearInterval(typeTimer);
+ if(RM){el.textContent=txt;return;}
+ let i=0;el.textContent="";el.classList.add("typing");
+ typeTimer=setInterval(()=>{i++;el.textContent=txt.slice(0,i);
+  if(i>=txt.length){clearInterval(typeTimer);el.classList.remove("typing");}},22);}
+function step0(){fill.style.width="10%";app.innerHTML=`<div class="hero-universe">${ORB}</div><div class="card reveal">
+ <div class="q">Your business name</div><input id="bn" placeholder="e.g. Bayside Property Group" value="${esc(S.name)}">
+ <div class="q">Industry</div><input id="ind" placeholder="e.g. property management" value="${esc(S.industry)}">
+ <div class="q">How many people work in the business?</div><input id="st" type="number" min="1" max="5000" value="${S.staff}">
+ <div class="q">Monthly revenue (rough band)</div><div id="rev"></div>
+ <br><button class="primary" onclick="next0()">Begin the orbit →</button></div>`;
+ const rev=document.getElementById("rev");
+ REVS.forEach(([lbl,val])=>{const b=document.createElement("span");b.className="pill"+(S.revenue===val?" sel":"");b.textContent=lbl;
+   b.onclick=()=>{S.revenue=val;[...rev.children].forEach(c=>c.classList.remove("sel"));b.classList.add("sel")};rev.appendChild(b)});}
+function next0(){S.name=document.getElementById("bn").value||"Your Business";S.industry=document.getElementById("ind").value||"general";
+ S.staff=Math.max(1,parseInt(document.getElementById("st").value)||10);step1();}
+function step1(){fill.style.width="25%";app.innerHTML=`<div class="card reveal"><div class="q">Which of these eat time in your business? (tap all that apply)</div><div id="cat"></div>
+ <div class="q" style="margin-top:18px">And do any of these apply? <span class="small">(the scanner checks what should NOT be automated)</span></div><div id="reg"></div>
+ <br><button class="primary" onclick="step2(0)">Continue →</button></div>`;
+ const cat=document.getElementById("cat");CATALOG.forEach(([k,lbl])=>{const b=document.createElement("span");
+  b.className="pill"+(S.selected.includes(k)?" sel":"");b.textContent=lbl;
+  b.onclick=()=>{S.selected.includes(k)?S.selected=S.selected.filter(x=>x!==k):S.selected.push(k);b.classList.toggle("sel")};cat.appendChild(b)});
+ const reg=document.getElementById("reg");REG.forEach(([k,lbl])=>{const b=document.createElement("span");
+  b.className="pill"+(S.regulated.includes(k)?" sel":"");b.textContent=lbl;
+  b.onclick=()=>{S.regulated.includes(k)?S.regulated=S.regulated.filter(x=>x!==k):S.regulated.push(k);b.classList.toggle("sel")};reg.appendChild(b)});}
+function step2(i){if(i>=S.selected.length)return review();
+ const key=S.selected[i],item=CATALOG.find(c=>c[0]===key),a=S.answers[key]||{};
+ fill.style.width=(25+55*(i+1)/Math.max(1,S.selected.length))+"%";
+ app.innerHTML=`<div class="card reveal"><div class="kicker">${i+1} of ${S.selected.length}</div><h3>${esc(item[1])}</h3>
+ <div class="q">How many times a month?</div><div id="v"></div>
+ <div class="q">Minutes each, roughly?</div><div id="m"></div>
+ <div class="q">Who mostly does it?</div><div id="r"></div>
+ <div class="q">Total hours/month it consumes — only if you know <span class="small">(skip if unsure; the scanner calculates)</span></div>
+ <input id="cl" type="number" min="0" placeholder="leave blank to skip" value="${a.claimed??""}">
+ <br><button onclick="step2(${i-1>=0?i-1:0})">← Back</button>
+ <button class="primary" onclick="save('${key}',${i})">Next →</button></div>`;
+ pills("v",VOL,a.v,x=>a.v=x);pills("m",MIN,a.m,x=>a.m=x);pills("r",ROLES,a.r,x=>a.r=x);S.answers[key]=a;}
+function pills(id,opts,cur,set){const el=document.getElementById(id);opts.forEach((o,idx)=>{const b=document.createElement("span");
+ b.className="pill"+(cur===idx?" sel":"");b.textContent=o[0];
+ b.onclick=()=>{set(idx);[...el.children].forEach(c=>c.classList.remove("sel"));b.classList.add("sel")};el.appendChild(b)});}
+function save(key,i){const a=S.answers[key];a.v=a.v??1;a.m=a.m??1;a.r=a.r??3;
+ const cl=document.getElementById("cl").value;a.claimed=cl===""?null:parseFloat(cl);step2(i+1);}
+function review(){fill.style.width="85%";app.innerHTML=`<div class="card reveal"><h3>Ready to launch.</h3>
+ <p>${S.selected.length} processes mapped for <b>${esc(S.name)}</b>. The scanner will orbit your business —
+ scoring each process, applying the legal gates, pricing the tool routes.</p>
+ <button class="primary" onclick="run()">Launch the scan ✦</button></div>`;}
+const PHASES=["entering orbit around your business…","mapping your processes…","weighing hours against rands…",
+ "checking what the law says a human must do…","testing your numbers against each other…",
+ "pricing the tool routes — including not-ours…","compiling your answers…"];
+async function run(){
+ app.innerHTML=`${ORB}<div id="status"></div><p class="small" style="text-align:center">the scanner is circling — answers in a moment</p>`;
+ let ph=0,lit=0;typeStatus(PHASES[0]);
+ const nodes=document.querySelectorAll(".constel .node");if(nodes[0])nodes[0].classList.add("lit");
+ const lightNext=()=>{const segs=document.querySelectorAll(".constel .seg");
+  if(lit<segs.length){segs[lit].classList.add("on");if(nodes[lit+1])nodes[lit+1].classList.add("lit");lit++;}};
+ const tick=setInterval(()=>{ph=(ph+1)%PHASES.length;typeStatus(PHASES[ph]);lightNext();},900);
+ const procs=S.selected.map(k=>{const c=CATALOG.find(x=>x[0]===k),a=S.answers[k];
+  return {name:c[1],pattern:c[2],vlo:VOL[a.v][1],vhi:VOL[a.v][2],tlo:MIN[a.m][1],thi:MIN[a.m][2],rate:ROLES[a.r][1],claimed:a.claimed}});
+ let d=null,demo=false;
+ const t0=Date.now();
+ try{
+  const r=await fetch("/api/scan",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({name:S.name,industry:S.industry,staff:S.staff,revenue:S.revenue,processes:procs,regulated:S.regulated})});
+  d=await r.json();
+ }catch(e){demo=true;d={id:"demo",variant:"FULL",expected:40872,conservative:21770,toolcost:3110,
+  items:[{name:"Chasing late payments / arrears",net:11148,tool:"Make.com + Twilio (DIY)",ours:false,conf:"A",gate:"Human signs off every outbound action."},
+   {name:"Responding to new leads / enquiries",net:6143,tool:"Respond.io",ours:false,conf:"B",gate:""},
+   {name:"Typing invoices / data into accounting",net:4200,tool:"Dext + Xero",ours:false,conf:"A",gate:""}],
+  blocked:[["We release payments from a trust account","Trust-account releases: PPRA audit exposure — a named human releases payments. Always."]]};}
+ await new Promise(res=>setTimeout(res,Math.max(0,5200-(Date.now()-t0)))); // let the orbit complete its sweep
+ clearInterval(tick);clearInterval(typeTimer);fill.style.width="100%";
+ const DONE=`<div class="orbit-done">${ORB}</div>`;
+ if(d.variant==="NOT_YET"){app.innerHTML=`${DONE}<div class="card fly" style="animation-delay:.15s"><h3>The scanner's honest answer: not yet.</h3>
+  <p>Nothing you told us clears the bar of R500/month net after tool costs. We don't pad thin reports —
+  your PDF explains what we checked and when to come back.</p><a class="btn" href="/report/${d.id}.pdf">Download the report (PDF)</a></div>`;return;}
+ let rows=d.items.map((o,i)=>`<tr><td>${i+1}</td><td>${esc(o.name)}${o.gate?` <span class="small">· ${esc(o.gate)}</span>`:""}</td>
+  <td class="money">R${o.net.toLocaleString()}/m</td><td>${esc(o.tool)}${o.ours?' <span class="small">(ours — alternatives in report)</span>':''}</td><td>${o.conf}</td></tr>`).join("");
+ app.innerHTML=`${DONE}<div class="card fly" style="animation-delay:.15s;text-align:center"><div class="kicker">the orbit found</div>
+  <div class="big">R${d.expected.toLocaleString()}/month</div>
+  <p>waiting inside your business <span class="small">(conservative: R${d.conservative.toLocaleString()}/m · tools to run it all: R${d.toolcost.toLocaleString()}/m)</span>${demo?'<br><b>demo mode — open via the server for your real scan</b>':''}</p></div>
+ <div class="card fly" style="animation-delay:.34s"><table><tr><th>#</th><th>Automation</th><th>Net value</th><th>Recommended route</th><th>Conf.</th></tr>${rows}</table></div>
+ ${d.blocked.length?`<div class="card fly" style="animation-delay:.53s"><div class="q">The scanner says do NOT automate:</div><ul>${d.blocked.map(b=>`<li><b>${esc(b[0])}</b> — ${esc(b[1])}</li>`).join("")}</ul></div>`:""}
+ <div class="card fly" style="animation-delay:.72s;text-align:center"><a class="btn" href="/report/${d.id}.pdf">Download the full report (PDF) ✦</a>
+ <p class="small">Every figure traces to your answers. Flagged inconsistencies are shown in the PDF, not hidden.</p></div>`;}
+step0();
+</script></body></html>

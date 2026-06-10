@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+.git/
+.gitignore
+*.pdf
+*.md
+tests_*.py
+benchmarks.py
+loop.py
+run_scan.py
+Dockerfile
+.dockerignore
+.env
+.venv/
+venv/
+.DS_Store
